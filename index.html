@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 Pro Boxing Championship 2026</title>
+    <style>
+        /* 기본 스타일: 평범한 복싱 게임인 척 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #111;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #game-canvas {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=1000') center/cover;
+            color: white;
+            transition: all 0.1s ease;
+        }
+
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #ff3333;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            box-shadow: 0 5px #990000;
+        }
+
+        .start-btn:active {
+            box-shadow: 0 2px #550000;
+            transform: translateY(3px);
+        }
+
+        /* ------------------------------------- */
+        /* 아날로그 호러 & 호러 모드 연출 (숨겨짐) */
+        /* ------------------------------------- */
+        
+        /* 화면 지지직거리는 렉(글리치) 효과 */
+        .glitch-active {
+            animation: shake 0.05s infinite, flash 0.1s infinite !important;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(0px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(2px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(2px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        @keyframes flash {
+            0% { opacity: 0.9; filter: invert(0%) contrast(150%); }
+            50% { opacity: 0.3; filter: invert(100%) sepia(100%) hue-rotate(90deg); }
+            100% { opacity: 1; filter: invert(0%) contrast(200%); }
+        }
+
+        /* VHS 앤티크 스캔라인 */
+        .vhs-lines {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* 기괴한 텍스트 강조 레이어 (말마, 장미선, 킬조이, 디스맨) */
+        #horror-text-overlay {
+            display: none;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .creepy-text {
+            position: absolute;
+            font-size: 5rem;
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #000;
+            animation: text-pulse 0.2s infinite alternate;
+        }
+
+        @keyframes text-pulse {
+            0% { transform: scale(0.9) skewX(-10deg); filter: blur(2px); }
+            100% { transform: scale(1.2) skewX(10deg); filter: blur(0px); color: #fff; }
+        }
+
+        /* 가짜 창 및 가짜 X 버튼 (절대 못 나감) */
+        #fake-window {
+            display: none;
+            position: absolute;
+            top: 20%; left: 30%;
+            width: 400px; height: 300px;
+            background-color: #1a1a1a;
+            border: 3px solid #ff0000;
+            box-shadow: 0 0 30px rgba(255,0,0,0.7);
+            z-index: 20;
+        }
+
+        .fake-header {
+            background-color: #330000;
+            padding: 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .fake-close-btn {
+            background: #ff0000;
+            color: white;
+            border: none;
+            width: 25px; height: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* 점프스퀘어 이미지 팝업 */
+        #jumpscare-container {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 100;
+            background-color: black;
+        }
+
+        #jumpscare-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vhs-lines" id="vhs"></div>
+
+    <!-- 메인 게임 화면 -->
+    <div id="game-canvas">
+        <h1 id="game-title" style="font-size: 48px; text-shadow: 2px 2px #000;">BOXING CHAMPION 2026</h1>
+        <p id="game-sub">라운드 1: 대국민 매치 시작</p>
+        <button class="start-btn" id="start-btn" onclick="triggerTrap()">경기 시작 (ENTER)</button>
+    </div>
+
+    <!-- 가짜 X버튼 경고창 -->
+    <div id="fake-window">
+        <div class="fake-header">
+            <span>SYSTEM ERROR</span>
+            <button class="fake-close-btn" onclick="trollPlayer()">X</button>
+        </div>
+        <div style="color: red; padding: 20px; font-family: monospace; font-size: 14px;">
+            <p>[WARNING] 시스템이 감염되었습니다.</p>
+            <p>당신은 나갈 수 없습니다.</p>
+            <p id="fake-status">상태: 디스맨 분석 중...</p>
+        </div>
+    </div>
+
+    <!-- 텍스트 호러 오버레이 -->
+    <div id="horror-text-overlay">
+        <div class="creepy-text" style="top: 10%; left: 5%;">말마</div>
+        <div class="creepy-text" style="top: 40%; right: 10%; font-size: 6rem;">장미선</div>
+        <div class="creepy-text" style="bottom: 20%; left: 15%;">KILLJOY</div>
+        <div class="creepy-text" style="top: 70%; right: 30%; font-size: 7rem;">THIS MAN</div>
+    </div>
+
+    <!-- 점프스퀘어 레이어 -->
+    <div id="jumpscare-container" id="jumpscare">
+        <!-- 무서운 이미지 URL을 여기에 넣으시면 됩니다 -->
+        <img id="jumpscare-img" src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=1000" alt="BOO!">
+    </div>
+
+    <!-- 공포 오디오 (테스트용 프리 라이센스 스크림 소리 연결 가능) -->
+    <audio id="scream-sound" src="https://actions.google.com/sounds/v1/horror/female_scream.ogg" preload="auto"></audio>
+    <audio id="glitch-sound" src="https://actions.google.com/sounds/v1/science_fiction/alien_computer_terminal.ogg" preload="auto" loop></audio>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const vhs = document.getElementById('vhs');
+        const textOverlay = document.getElementById('horror-text-overlay');
+        const fakeWindow = document.getElementById('fake-window');
+        const jumpscareContainer = document.getElementById('jumpscare-container');
+        const scream = document.getElementById('scream-sound');
+        const glitchAudio = document.getElementById('glitch-sound');
+
+        // 게임 시작 버튼을 누르면 함정 발동
+        function triggerTrap() {
+            // 1단계: 즉시 컴퓨터가 렉 걸린 것처럼 소리와 화면 글리치 시전
+            document.getElementById('start-btn').style.display = 'none';
+            document.getElementById('game-title').innerText = 'D I E';
+            document.getElementById('game-sub').innerText = '⚠️ 시스템 권한을 유실했습니다.';
+            
+            canvas.classList.add('glitch-active');
+            vhs.style.display = 'block';
+            textOverlay.style.display = 'block';
+            
+            try { glitchAudio.play(); } catch(e){}
+
+            // 2단계: 1.5초 뒤 가짜 창 띄우기 (플레이어 혼란 유도)
+            setTimeout(() => {
+                fakeWindow.style.display = 'block';
+                moveFakeWindow();
+            }, 1500);
+
+            // 3단계: 3.5초 뒤 대망의 점프스퀘어 갑툭튀!!
+            setTimeout(() => {
+                showJumpscare();
+            }, 3500);
+        }
+
+        // 가짜 X 버튼 누르면 플레이어를 약 올리며 창이 도망치거나 안 꺼짐
+        function trollPlayer() {
+            alert("보겸TV 장미선이 당신을 주시합니다. 종료할 수 없습니다.");
+            moveFakeWindow();
+            // 텍스트 막 바꾸기
+            document.getElementById('fake-status').innerText = "말마가 시스템을 장악했습니다.";
+        }
+
+        // 가짜창 위치를 마구 움직여서 렉 걸린 느낌 주기
+        function moveFakeWindow() {
+            setInterval(() => {
+                const x = Math.random() * (window.innerWidth - 400);
+                const y = Math.random() * (window.innerHeight - 300);
+                fakeWindow.style.styleOpacity = Math.random();
+                fakeWindow.style.left = x + 'px';
+                fakeWindow.style.top = y + 'px';
+            }, 100);
+        }
+
+        // 점프스퀘어 시전
+        function showJumpscare() {
+            jumpscareContainer.style.display = 'block';
+            try { scream.play(); } catch(e){}
+            
+            // 화면 미친듯이 번쩍이기
+            setInterval(() => {
+                jumpscareContainer.style.opacity = Math.random() > 0.5 ? '1' : '0.1';
+            }, 50);
+        }
+
+        // F11이나 ESC 눌러도 쉽게 못 나가게 기본 키 방어 (웹 기본 기능 제한)
+        window.addEventListener('beforeunload', function (e) {
+            e.preventDefault();
+            e.returnValue = '디스맨을 보셨습니까?';
+        });
+    </script>
+</body>
+</html>
